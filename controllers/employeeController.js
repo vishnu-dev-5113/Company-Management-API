@@ -1,11 +1,12 @@
 const pool = require("../database");
+const { getAllEmployeesRepo, getEmployeeByIdRepo } = require("../repositories/employeeRepository")
 
 const getAllEmployees = async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM employees");
+    const result = await getAllEmployeesRepo();
     res.status(200).json({
-      data: result.rows,
-      message: result.rows.length > 0 ? "Records Found" : "No Data Available",
+      data: result,
+      message: result.length > 0 ? "Records Found" : "No Data Available",
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -13,15 +14,13 @@ const getAllEmployees = async (req, res) => {
 };
 
 const getEmployeeById = async (req, res) => {
-  if (req.params.id !== null) {
+  const id = req.params.id;
+  if (!id) {
     try {
-      const result = await pool.query(
-        `SELECT * FROM employees WHERE emp_uid = $1`,
-        [req.params.id],
-      );
-      if (result.rows[0]) {
+      const result = await getEmployeeByIdRepo(id)
+      if (result) {
         res.json({
-          data: result.rows[0],
+          data: result,
           message: "employee data found",
         });
       } else {

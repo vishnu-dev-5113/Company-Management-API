@@ -1,116 +1,90 @@
 const pool = require("../database");
-const { getAllEmployeesRepo, getEmployeeByIdRepo } = require("../repositories/employeeRepository")
+const employeeRepository = require("../repositories/employeeRepository");
+const employeeService = require("../services/employeeService");
+const AppError = require("../utils/AppError");
 
-const getAllEmployees = async (req, res) => {
+const getAllEmployees = async (req, res, next) => {
   try {
-    const result = await getAllEmployeesRepo();
+    const result = await employeeRepository.findAllEmployees();
     res.status(200).json({
       data: result,
       message: result.length > 0 ? "Records Found" : "No Data Available",
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 
-const getEmployeeById = async (req, res) => {
+const getEmployeeById = async (req, res, next) => {
   const id = req.params.id;
-  if (!id) {
+  console.log(!id, "emp-id");
+  if (id) {
     try {
-      const result = await getEmployeeByIdRepo(id)
+      const result = await employeeRepository.findEmployeeById(id);
       if (result) {
         res.json({
           data: result,
           message: "employee data found",
         });
       } else {
-        res
-          .status(404)
-          .json({ data: null, message: "employee data not found" });
+        throw new AppError(404, "employee data not found");
       }
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      next(error);
     }
   } else {
-    res.status(400).json({ message: "employee id not found" });
+    throw new AppError(400, "employee id not found");
   }
 };
 
-const createEmployee = async (req, res) => {
-  const body = req.body;
-  if (!body.firstname || !body.lastname || !body.gender) {
-    res.status(400).json({ message: "employee details not found" });
+const createEmployee = async (req, res, next) => {
+  const { firstName, lastName, age, gender } = req.body;
+  if (!firstName || !lastName || !age || !gender) {
+    throw new AppError(400, "employee details not found");
   } else {
     try {
-      const result = await pool.query(
-        "INSERT INTO employees ( first_name, last_name, gender, age, dept_id) VALUES ( $1, $2, $3, $4, $5) RETURNING *",
-        [
-          body.firstname,
-          body.lastname,
-          body.gender,
-          body.age,
-          body.departmentId,
-        ],
-      );
-
+      const result = await employeeService.create(req.body);
       res.json({
-        data: result.rows[0],
+        data: result,
         message: "employee created successfully",
       });
     } catch (error) {
-      res.status(500).json({ data: null, message: error.message });
+      next(error);
     }
   }
 };
 
-const updateEmployee = async (req, res) => {
+const updateEmployee = async (req, res, next) => {
   const updateData = req.body;
-  console.log(updateData.departmentId, "dept-id");
   if (updateData.employeeId) {
     try {
-      const result = await pool.query(
-        "UPDATE employees SET first_name = $1, last_name = $2, gender = $3, age = $4, emp_uid = $5, dept_id = $6 WHERE emp_uid = $5 RETURNING *",
-        [
-          updateData.firstname,
-          updateData.lastname,
-          updateData.gender,
-          updateData.age,
-          updateData.employeeId,
-          updateData.departmentId,
-        ],
-      );
+      const result = await employeeService.update(updateData);
       res.json({
-        data: result.rows[0],
+        data: result,
         message: "employee updated successfully",
       });
     } catch (error) {
-      res.status(500).json({
-        data: null,
-        message: error.message,
-      });
+      next(error);
     }
   } else {
-    res.status(400).json({ message: "employee id not found" });
+    throw new AppError(400, "employee id not found");
   }
 };
 
-const deleteEmployeeById = async (req, res) => {
+const deleteEmployeeById = async (req, res, next) => {
   const id = req.params.id;
   if (id) {
     try {
-      const result = await pool.query(
-        "DELETE FROM employees WHERE emp_uid = $1 RETURNING emp_uid",
-        [id],
-      );
+      const result = await employeeService.delete(id);
       res.json({
-        emp_uid: result.rows[0].emp_uid,
+        id: result,
         message: "employee deleted successfully",
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      next(error);
     }
   } else {
-    res.status(400).json({ message: "employee id not found" });
+    throw new AppError(400, "employee id not found");
   }
 };
 

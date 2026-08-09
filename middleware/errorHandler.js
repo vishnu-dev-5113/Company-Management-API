@@ -1,9 +1,9 @@
 const errorHandler = (err, req, res, next) => {
-  console.error(`${err.name} : ${err.message}`);
-  res.status(500).send({
-    status: 500,
-    message: 'Something went wrong',
-    error: err.message
+  const { stack, statusCode, message } = err;
+  console.error(stack);
+  res.status(statusCode).json({
+    status: statusCode ?? 500,
+    message,
   });
   next();
 };

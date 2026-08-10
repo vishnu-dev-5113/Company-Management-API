@@ -17,7 +17,7 @@ const getAllDepartment = async (req, res, next) => {
 
 const getDepartmentById = async (req, res, next) => {
   const id = req.params.id;
-  if (id !== null) {
+  if (id) {
     try {
       const result = await departmentRepository.findDepartmentById(id);
       if (result) {
@@ -39,7 +39,7 @@ const getDepartmentById = async (req, res, next) => {
 const createDepartment = async (req, res, next) => {
   const { departmentName } = req.body;
   if (!departmentName) {
-    throw new Error(400, "employee details not found");
+    throw new AppError(400, "employee details not found");
   } else {
     try {
       const result = await departmentService.create(req.body);

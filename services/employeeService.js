@@ -23,7 +23,7 @@ class EmployeeService {
       }
       return await employeeRepository.createEmployee(body);
     } else {
-      throw new AppError(400, "employee already exists");
+      throw new AppError(409, "employee already exists");
     }
   };
 

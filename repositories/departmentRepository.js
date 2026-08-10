@@ -12,9 +12,9 @@ class DepartmentRepository {
     return department.rows[0];
   };
 
-  findDepartmentByName = async (departmentName) => {
-    const query = `SELECT * FROM department WHERE LOWER(department_name) = LOWER($1)`;
-    const department = await pool.query(query, [departmentName]);
+  findDepartmentByName = async (departmentName, departmentId) => {
+    const query = `SELECT * FROM department WHERE LOWER(department_name) = LOWER($1) AND dept_uid <> $2`;
+    const department = await pool.query(query, [departmentName, departmentId]);
     return department.rows[0];
   };
 
@@ -29,7 +29,7 @@ class DepartmentRepository {
   updateDepartment = async (body) => {
     const { departmentName, departmentId } = body;
     const query =
-      "UPDATE department SET department_name = $1, dept_uid = $2 WHERE dept_uid = $2 RETURNING *";
+      "UPDATE department SET department_name = $1 WHERE dept_uid = $2 RETURNING *";
     const result = await pool.query(query, [departmentName, departmentId]);
     return result.rows[0];
   };

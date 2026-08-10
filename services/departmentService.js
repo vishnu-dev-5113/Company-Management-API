@@ -10,9 +10,10 @@ class DepartmentService {
     // prevent update department if already exist
     const department = await departmentRepository.findDepartmentByName(
       body.departmentName,
+      body.departmentId,
     );
     if (department) {
-      throw new AppError(400, "department name already exists");
+      throw new AppError(409, "department name already exists");
     } else {
       return await departmentRepository.updateDepartment(body);
     }

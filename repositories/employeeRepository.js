@@ -3,7 +3,7 @@ const pool = require("../database");
 class EmployeeRepository {
   findAllEmployees = async () => {
     const employees = await pool.query(
-      "SELECT * FROM employee LEFT JOIN department ON employee.dept_uid = department.dept_uid",
+      "SELECT e.emp_uid, e.first_name, e.last_name, e.age, e.gender, d.dept_uid, d.department_name FROM employee e LEFT JOIN department d ON e.dept_uid = d.dept_uid",
     );
     return employees.rows;
   };
@@ -43,14 +43,14 @@ class EmployeeRepository {
   updateEmployee = async (body) => {
     const { firstName, lastName, age, gender, departmentId, employeeId } = body;
     const query =
-      "UPDATE employee SET first_name = $1, last_name = $2, gender = $3, age = $4, emp_uid = $5, dept_uid = $6 WHERE emp_uid = $5 RETURNING *";
+      "UPDATE employee SET first_name = $1, last_name = $2, gender = $3, age = $4, dept_uid = $5 WHERE emp_uid = $6 RETURNING *";
     const result = await pool.query(query, [
       firstName,
       lastName,
       gender,
       age,
-      employeeId,
       departmentId,
+      employeeId,
     ]);
     return result.rows[0];
   };

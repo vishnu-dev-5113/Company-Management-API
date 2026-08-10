@@ -17,7 +17,6 @@ const getAllEmployees = async (req, res, next) => {
 
 const getEmployeeById = async (req, res, next) => {
   const id = req.params.id;
-  console.log(!id, "emp-id");
   if (id) {
     try {
       const result = await employeeRepository.findEmployeeById(id);
